@@ -430,6 +430,8 @@ export interface ClientToServerEvents {
 }
 
 export interface Participant  {
+  // The student's pup avatar, when they have picked one.
+  pup? : string | null;
   id : string; 
   username : string; 
 }
