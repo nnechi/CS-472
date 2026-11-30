@@ -53,7 +53,11 @@ function TeacherRoomScreen({ session, hostID }: { session: Session; hostID: stri
             navigate("/dashboard")
         },
         // Ended from somewhere else, e.g. End room on the dashboard or another tab.
-        onRoomClosed: () => {
+        onRoomClosed: (reason) => {
+            if (reason === "activity-deleted") {
+                navigate("/dashboard", { replace: true })
+                return
+            }
             if (ending.current) return
             window.alert("This room was ended. You can find it under Previous activities.")
             navigate("/dashboard")

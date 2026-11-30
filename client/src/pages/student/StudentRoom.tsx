@@ -56,6 +56,10 @@ function StudentRoomScreen({ session, waiting }: { session: Session; waiting: bo
     const room = useRoomSocket(session, {
         startWaiting: waiting,
         onRoomClosed: (reason) => {
+            if (reason === "activity-deleted") {
+                navigate("/", { replace: true })
+                return
+            }
             if (reason === "teacher-away" || reason === "expired") {
                 window.alert(
                     reason === "teacher-away"

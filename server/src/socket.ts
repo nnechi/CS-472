@@ -99,6 +99,7 @@ export function closeRoom(io : AppServer, room : string, reason: RoomClosedReaso
         code: room,
         hostID: live.hostID,
         activityId: live.activityId,
+        activity: live.activity,
         opened: live.opened,
         startedAt: live.startedAt,
         students: [...live.participants.values()]
@@ -207,6 +208,17 @@ export function liveRoomInfo(code: string): { hostID: string | null; activityId:
 // DELETE /api/rooms/:code for a room whose Room doc already expired.
 export function liveRoomCodesOfHost(hostID: string): string[] {
   return [...liveRooms].filter(([, live]) => live.hostID === hostID).map(([code]) => code);
+}
+
+// Include live rooms whose TTL-backed database records have already expired.
+export async function closeRoomsForActivity(io: AppServer, activityId: string, teacherId: string): Promise<void> {
+  const filter = { activityId, hostID: teacherId };
+  const codes = new Set<string>(await Room.distinct("code", filter));
+  await Room.deleteMany(filter);
+  for (const [code, live] of liveRooms) {
+    if (live.hostID === teacherId && String(live.activityId) === activityId) codes.add(code);
+  }
+  for (const code of codes) closeRoom(io, code, "activity-deleted");
 }
 
 export function isLiveRoomHost(code : string, hostID : string): boolean {
@@ -426,7 +438,7 @@ async function archiveRoom(snapshot: RoomSnapshot): Promise<void> {
       return;
     }
 
-    const loaded = await loadActivity(snapshot.activityId);
+    const loaded = snapshot.activity ?? await loadActivity(snapshot.activityId);
 
     let messages: ChatMessage[] = [];
     // The ids of the group messages copied into the saved room, deleted once it's saved.
@@ -553,6 +565,7 @@ interface Participant {
 interface LiveRoom {
   hostID: string | null; // from the Room doc, set on the first teacher join
   activityId: unknown; // from the Room doc, refreshed on each join
+  activity: LoadedActivity | null; // retained so deleting it still leaves a readable archive
   // The teacher clicked Open room. Only opened rooms are listed as running,
   // tell students when the teacher is away, and are saved when they end.
   // (The Create a room page joins as the teacher before that.)
@@ -595,6 +608,7 @@ interface ArchivedStudent {
 
 // What closeRoom keeps of a room to save it.
 interface RoomSnapshot {
+  activity: LoadedActivity | null;
   code: string;
   hostID: string | null;
   activityId: unknown;
@@ -656,6 +670,7 @@ function ensureLiveRoom(io : AppServer, room : string, expiresAt : Date, hostID 
       // Known from the Room doc, so the host can get back in after expiry.
       hostID,
       activityId: null,
+      activity: null,
       opened: false,
       startedAt: null,
       expiresAt: expiresMs,
@@ -1561,6 +1576,7 @@ export function registerSocketHandlers(
         if (!stillLive || !socket.connected) return;
         // Another tab took the seat while the activity loaded; it sets itself up.
         if (seat && seat.socketId !== socket.id) return;
+        live.activity = loaded;
         live.expectedOutputs = loaded?.questions.map((q) => (q.parsons ? null : q.output ?? null)) ?? [];
 
         const roomActivity = seat ? studentView(loaded, seat.key) : teacherView(loaded);
