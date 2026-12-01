@@ -57,6 +57,7 @@ function StudentRoomScreen({ session, waiting }: { session: Session; waiting: bo
         startWaiting: waiting,
         onRoomClosed: (reason) => {
             if (reason === "activity-deleted") {
+                window.alert("Your teacher removed this activity, so the room has ended. Your work was saved for them.")
                 navigate("/", { replace: true })
                 return
             }

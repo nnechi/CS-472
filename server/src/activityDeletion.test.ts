@@ -7,7 +7,7 @@ import { Server } from "socket.io";
 import { io as connect, type Socket as ClientSocket } from "socket.io-client";
 import { Types } from "mongoose";
 import { activityDeletionRouter } from "./activityDeletion";
-import { registerSocketHandlers, closeRoom, isLiveRoomCode, type AppServer } from "./socket";
+import { registerSocketHandlers, closeRoom, isLiveRoomCode, setLiveRoomActivity, type AppServer } from "./socket";
 import { Activity } from "./models/Activity";
 import { Room } from "./models/Room";
 import { User } from "./models/User";
@@ -30,6 +30,7 @@ test("deleting an owned activity deletes its rooms and ejects live and waiting p
     ["EXPIRED", { code: "EXPIRED", hostID: "teacher", activityId: new Types.ObjectId(activityId), isOpen: true }],
     ["LOBBY", { code: "LOBBY", hostID: "teacher", activityId, isOpen: false }],
     ["OTHER", { code: "OTHER", hostID: "teacher", activityId: otherId, isOpen: true }],
+    ["SWITCHED", { code: "SWITCHED", hostID: "teacher", activityId, isOpen: false }],
     ["FOREIGN", { code: "FOREIGN", hostID: "another", activityId, isOpen: false }],
   ]);
   for (const room of rooms.values()) room.expiresAt = new Date(Date.now() + 60_000);
@@ -45,8 +46,9 @@ test("deleting an owned activity deletes its rooms and ejects live and waiting p
   const matches = (room: any, filter: any) => String(room.activityId) === filter.activityId && room.hostID === filter.hostID;
   t.mock.method(Room, "distinct", async (_field: string, filter: any) => [...rooms.values()].filter(room => matches(room, filter)).map(room => room.code));
   t.mock.method(Room, "deleteMany", async (filter: any) => {
-    for (const [code, room] of rooms) if (matches(room, filter)) rooms.delete(code);
-    return { deletedCount: 2 };
+    let deletedCount = 0;
+    for (const [code, room] of rooms) if (matches(room, filter)) { rooms.delete(code); deletedCount++; }
+    return { deletedCount };
   });
   t.mock.method(Message, "find", () => {
     const query: any = { sort: () => query, limit: () => query, lean: async () => [] };
@@ -75,7 +77,7 @@ test("deleting an owned activity deletes its rooms and ejects live and waiting p
   const clients: ClientSocket[] = [];
   t.after(async () => {
     for (const client of clients) client.disconnect();
-    for (const code of ["ACTIVE", "EXPIRED", "LOBBY", "OTHER"]) closeRoom(io, code, "ended", false);
+    for (const code of ["ACTIVE", "EXPIRED", "LOBBY", "OTHER", "SWITCHED"]) closeRoom(io, code, "ended", false);
     await new Promise<void>(resolve => io.close(() => resolve()));
     http.closeAllConnections();
   });
@@ -93,6 +95,9 @@ test("deleting an owned activity deletes its rooms and ejects live and waiting p
   const expired = await join("EXPIRED", "teacher");
   const waiting = await join("LOBBY", "student");
   const unrelated = await join("OTHER", "teacher");
+  const switched = await join("SWITCHED", "teacher");
+  rooms.get("SWITCHED").activityId = otherId;
+  setLiveRoomActivity("SWITCHED", otherId);
   rooms.delete("EXPIRED"); // Mongo TTL can remove a room while people remain connected.
   const request = (id: string, user?: string) => fetch(`${base}/api/activities/${id}`, {
     method: "DELETE", headers: user ? { "x-test-user": user } : {},
@@ -107,11 +112,13 @@ test("deleting an owned activity deletes its rooms and ejects live and waiting p
   assert.equal((await request(activityId, "teacher")).status, 200);
   for (const event of await Promise.all(closures)) assert.equal(event[0], "activity-deleted");
   await Promise.all(disconnections);
-  assert.deepEqual([...rooms.keys()].sort(), ["FOREIGN", "OTHER"]);
+  assert.deepEqual([...rooms.keys()].sort(), ["FOREIGN", "OTHER", "SWITCHED"]);
   assert.equal(isLiveRoomCode("EXPIRED"), false);
   assert.equal(isLiveRoomCode("ACTIVE"), false);
   assert.equal(unrelated.connected, true);
   assert.equal(isLiveRoomCode("OTHER"), true);
+  assert.equal(switched.connected, true);
+  assert.equal(isLiveRoomCode("SWITCHED"), true);
   assert.equal((await request(activityId, "teacher")).status, 404);
   // Archiving still has the questions even though the activity was deleted first.
   assert.equal(archived.find(room => room.code === "ACTIVE")?.activity?.name, "Original activity");

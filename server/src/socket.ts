@@ -239,6 +239,15 @@ export function markLiveRoomOpened(code: string): void {
   if (live) markOpened(live, null);
 }
 
+export function setLiveRoomActivity(code: string, activityId: string): void {
+  const live = liveRooms.get(code);
+  if (!live) return;
+  live.activityId = activityId;
+  void loadActivity(activityId).then((loaded) => {
+    if (liveRooms.get(code) === live && live.activityId === activityId) live.activity = loaded;
+  }).catch(console.error);
+}
+
 function markOpened(live: LiveRoom, at: Date | null): void {
   if (live.opened) return;
   live.opened = true;
@@ -438,7 +447,7 @@ async function archiveRoom(snapshot: RoomSnapshot): Promise<void> {
       return;
     }
 
-    const loaded = snapshot.activity ?? await loadActivity(snapshot.activityId);
+    const loaded = (await loadActivity(snapshot.activityId)) ?? snapshot.activity;
 
     let messages: ChatMessage[] = [];
     // The ids of the group messages copied into the saved room, deleted once it's saved.

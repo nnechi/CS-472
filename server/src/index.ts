@@ -13,6 +13,7 @@ import {
   lobbyChannel,
   markLiveRoomOpened,
   registerSocketHandlers,
+  setLiveRoomActivity,
 } from "./socket";
 import { deletePastRoomForHost, pastRoomForHost, pastRoomsForHost } from "./pastRooms";
 import { backfillRoomLogs, roomStatsForHost } from "./roomStats";
@@ -312,6 +313,7 @@ export function createApp(io : AppServer) {
       if (updated === null) {
         res.status(404).json({ error: "Cannot find room!" });
       } else {
+        setLiveRoomActivity(c, activityId);
         res.status(200).json({ message: "Saved activity." });
       }
     } catch (e) {
