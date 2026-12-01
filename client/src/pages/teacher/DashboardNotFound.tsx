@@ -1,8 +1,10 @@
 import { Link } from "react-router-dom"
+import usePageTitle from "../../hooks/usePageTitle"
 
 // Shown inside the dashboard layout when a /dashboard/... URL does not match a page.
 // The menu and header stay on screen, so the teacher can go somewhere else.
 export default function DashboardNotFound() {
+    usePageTitle("Page not found")
     return (
         <section className="flex min-h-[70vh] flex-col items-center justify-start gap-6 pt-[15vh] text-center">
             <h1 className="flex items-center gap-3 text-4xl font-bold">

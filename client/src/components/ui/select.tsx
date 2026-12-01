@@ -6,6 +6,18 @@ function Select<Value>({ ...props }: SelectPrimitive.Root.Props<Value>) {
   return <SelectPrimitive.Root data-slot="select" {...props} />
 }
 
+// The select's visible label. Base UI links it to the trigger, so screen readers
+// hear it as the name ("Sort by, combobox, Newest-Oldest").
+function SelectLabel({ className, ...props }: SelectPrimitive.Label.Props) {
+  return (
+    <SelectPrimitive.Label
+      data-slot="select-label"
+      className={cn("text-brand", className)}
+      {...props}
+    />
+  )
+}
+
 function SelectTrigger({ className, ...props }: SelectPrimitive.Trigger.Props) {
   return (
     <SelectPrimitive.Trigger
@@ -23,7 +35,7 @@ function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
   return (
     <SelectPrimitive.Value
       data-slot="select-value"
-      className={cn("min-w-0 flex-1 truncate text-left data-placeholder:text-brand/60", className)}
+      className={cn("min-w-0 flex-1 truncate text-left data-placeholder:text-brand/70", className)}
       {...props}
     />
   )
@@ -33,7 +45,7 @@ function SelectIcon({ className, ...props }: SelectPrimitive.Icon.Props) {
   return (
     <SelectPrimitive.Icon
       data-slot="select-icon"
-      className={cn("shrink-0 text-brand/60 transition-transform duration-200 data-popup-open:rotate-180", className)}
+      className={cn("shrink-0 text-brand/70 transition-transform duration-200 data-popup-open:rotate-180", className)}
       {...props}
     >
       <ChevronDown className="size-4" aria-hidden="true" />
@@ -83,7 +95,8 @@ function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Prop
       data-slot="select-item"
       className={cn(
         "flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2.5 text-sm outline-none select-none",
-        "data-highlighted:bg-brand/10 data-selected:font-semibold data-selected:text-brand",
+        // The option the arrow keys are on gets a navy outline, not just a faint tint.
+        "data-highlighted:bg-brand/10 data-highlighted:ring-2 data-highlighted:ring-inset data-highlighted:ring-brand data-selected:font-semibold data-selected:text-brand",
         "data-disabled:pointer-events-none data-disabled:opacity-50",
         className
       )}
@@ -97,4 +110,4 @@ function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Prop
   )
 }
 
-export { Select, SelectTrigger, SelectValue, SelectIcon, SelectContent, SelectItem }
+export { Select, SelectLabel, SelectTrigger, SelectValue, SelectIcon, SelectContent, SelectItem }

@@ -53,7 +53,7 @@ export default function SignupForm({nameError, confirmPasswordError, submitDisab
     <div className="flex flex-col gap-6">
       <Card className="gap-4 text-base [--card-spacing:--spacing(8)]">
         <CardHeader className="text-center">
-          <CardTitle className="text-3xl text-[#1F1666]">Sign up</CardTitle>
+          <CardTitle className="text-3xl text-[#1F1666]"><h1>Sign up</h1></CardTitle>
           <CardDescription className="text-lg">
             Enter your email below to create your account
           </CardDescription>

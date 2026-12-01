@@ -47,9 +47,9 @@ export default function StudentParsons({
   return (
     <section className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
       {/* Display the current question number out of the total number of questions */}
-      <p className="text-xl font-semibold">
+      <h2 className="text-xl font-semibold">
         Question {index + 1} of {activity.questions.length}
-      </p>
+      </h2>
 
       <div>
         <div className="whitespace-pre-wrap rounded-lg bg-gray-50 p-3">{question.question}</div>

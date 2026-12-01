@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import useSessionEnded from "../../hooks/useSessionEnded"
+import usePageTitle from "../../hooks/usePageTitle"
 import TeacherNotes from "../../components/TeacherNotes"
 import { listNotes, saveActivityNote, saveRoomNote } from "../../api"
 import type { NoteSummary } from "../../types"
@@ -40,6 +41,7 @@ function describe(note: NoteSummary): { title: string; detail: string; link: str
 // /dashboard/notes -- every note the teacher has written, most recently changed
 // first. Each one can be edited right here, and saves as they type.
 export default function Notes() {
+    usePageTitle("Notes")
     const sessionEnded = useSessionEnded()
     // Null while loading.
     const [notes, setNotes] = useState<NoteSummary[] | null>(null)

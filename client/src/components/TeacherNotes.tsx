@@ -71,7 +71,7 @@ export function NotesField({
             <textarea
                 id={id}
                 aria-describedby={description ? `${id}-description` : undefined}
-                className="min-h-28 w-full resize-y rounded-lg border border-brand/20 bg-white px-3 py-2 text-base text-brand placeholder:text-brand/50 focus:border-brand focus:outline-none focus:ring-2 focus:ring-pop disabled:cursor-not-allowed disabled:opacity-60"
+                className="min-h-28 w-full resize-y rounded-lg border border-brand/60 bg-white px-3 py-2 text-base text-brand focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand disabled:cursor-not-allowed disabled:opacity-60"
                 rows={5}
                 value={value}
                 onChange={(e) => onChange(e.target.value)}

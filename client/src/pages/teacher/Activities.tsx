@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import useAuth from "../../hooks/useAuth"
 import useSessionEnded from "../../hooks/useSessionEnded"
@@ -6,6 +6,8 @@ import Activity from "../../components/Activity"
 import { NoteIcon } from "../../components/ActivitySVGs"
 import { deleteActivity, listActivities } from "../../api"
 import type { ActivitySummary } from "../../types"
+import usePageTitle from "../../hooks/usePageTitle"
+import { Select, SelectContent, SelectIcon, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
 
 // How many activities are shown on one page.
 const PAGE_SIZE = 5
@@ -20,6 +22,9 @@ const SORT_LABELS: Record<SortOrder, string> = {
     za: "Z-A",
 }
 
+// The same orders as value and label pairs, for the "Sort by" select.
+const SORT_ITEMS = (Object.keys(SORT_LABELS) as SortOrder[]).map((value) => ({ value, label: SORT_LABELS[value] }))
+
 // Returns a sorted copy of the activities. The server sends them A to Z, so each order is worked out here.
 function sortActivities(list: ActivitySummary[], order: SortOrder): ActivitySummary[] {
     const byDate = (a: ActivitySummary) => Date.parse(a.createdAt) || 0
@@ -33,6 +38,7 @@ function sortActivities(list: ActivitySummary[], order: SortOrder): ActivitySumm
 
 // /dashboard/activities -- the teacher's saved activities, with a button to make a new one.
 export default function Activities() {
+    usePageTitle("Your Activities")
     const { auth } = useAuth()
     const sessionEnded = useSessionEnded()
     const navigate = useNavigate()
@@ -49,19 +55,6 @@ export default function Activities() {
 
     // How the list is sorted. Newest to oldest is the default.
     const [sortOrder, setSortOrder] = useState<SortOrder>("newest")
-    // Whether the sort menu is open, so its arrow can point up while it is open.
-    const [sortOpen, setSortOpen] = useState(false)
-    const sortRef = useRef<HTMLDivElement>(null)
-
-    // Closes the sort menu when the user clicks anywhere outside it.
-    useEffect(() => {
-        if (!sortOpen) return
-        function closeIfOutside(event: MouseEvent) {
-            if (sortRef.current && !sortRef.current.contains(event.target as Node)) setSortOpen(false)
-        }
-        document.addEventListener("mousedown", closeIfOutside)
-        return () => document.removeEventListener("mousedown", closeIfOutside)
-    }, [sortOpen])
     // The activities in the chosen order. Null while they are still loading.
     const sortedActivities = useMemo(
         () => (activities === null ? null : sortActivities(activities, sortOrder)),
@@ -211,40 +204,28 @@ export default function Activities() {
                     </button>
                 </div>
 
+                {/* Base UI's select: arrow keys, Enter, Escape and type-to-find all work from the keyboard. */}
                 <div className="mt-4 flex items-center gap-3 pl-4">
-                    <label htmlFor="activity-sort" className="text-gray-900">sort by:</label>
-                    <div ref={sortRef} className="relative">
-                        <button
-                            type="button"
-                            id="activity-sort"
-                            aria-haspopup="listbox"
-                            aria-expanded={sortOpen}
-                            onClick={() => setSortOpen((open) => !open)}
-                            className="flex cursor-pointer items-center gap-6 rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900"
-                        >
-                            <span>{SORT_LABELS[sortOrder]}</span>
-                            <span aria-hidden="true">{sortOpen ? "▴" : "▾"}</span>
-                        </button>
-                        {sortOpen && (
-                            <ul role="listbox" aria-labelledby="activity-sort" className="absolute left-0 top-full z-20 mt-2 flex w-56 flex-col rounded-lg border-2 border-brand bg-white p-2 shadow-md">
-                                {(Object.keys(SORT_LABELS) as SortOrder[]).map((order) => (
-                                    <li
-                                        key={order}
-                                        role="option"
-                                        aria-selected={order === sortOrder}
-                                        onClick={() => {
-                                            setSortOrder(order)
-                                            setPage(0)
-                                            setSortOpen(false)
-                                        }}
-                                        className={`cursor-pointer rounded-md px-3 py-2 text-brand hover:bg-[#ccc9f7] ${order === sortOrder ? "font-semibold" : ""}`}
-                                    >
-                                        {SORT_LABELS[order]}
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                    </div>
+                    <Select
+                        value={sortOrder}
+                        onValueChange={(value) => {
+                            if (!value) return
+                            setSortOrder(value as SortOrder)
+                            setPage(0)
+                        }}
+                        items={SORT_ITEMS}
+                    >
+                        <SelectLabel className="text-gray-900">Sort by</SelectLabel>
+                        <SelectTrigger className="min-w-44 cursor-pointer rounded-lg text-base">
+                            <SelectValue />
+                            <SelectIcon />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {SORT_ITEMS.map((item) => (
+                                <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
                 </div>
 
                 <div className="mt-4 min-h-60 flex-1 overflow-y-auto rounded-lg p-4 space-y-4">

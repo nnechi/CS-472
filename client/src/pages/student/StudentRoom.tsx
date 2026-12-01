@@ -12,6 +12,8 @@ import { normalizeRoomCode } from "../../utils/roomCode"
 import StudentHeader from "../../components/chat/StudentHeader"
 import CodeEditor from "../../components/activity/CodeEditor"
 import PupAvatar, { PUPS } from "../../components/chat/PupAvatar"
+import SkipLink, { MAIN_CONTENT_ID } from "../../components/SkipLink"
+import usePageTitle from "../../hooks/usePageTitle"
 
 // /rooms/join/:roomCode -- the student's view of a room: the activity, the chat,
 // and the raise-hand button. Students have no account; the name comes from the
@@ -38,11 +40,11 @@ const clockTime = (iso: string) => new Date(iso).toLocaleTimeString(undefined, {
 // A centered card for the screens shown instead of the room.
 function RoomCard({ children }: { children: ReactNode }) {
     return (
-        <div className="flex h-screen items-center justify-center bg-white px-4">
+        <main className="flex h-screen items-center justify-center bg-white px-4">
             <div className="flex w-full max-w-sm flex-col items-center gap-4 rounded-2xl border border-brand bg-white p-9 text-center text-brand shadow-[0_4px_14px_rgba(34,21,116,0.15)]">
                 {children}
             </div>
-        </div>
+        </main>
     )
 }
 
@@ -53,6 +55,7 @@ function StudentRoomScreen({ session, waiting }: { session: Session; waiting: bo
     // student is redirected instead of leaving immediately. A second "room
     // closed" event just sets this to true again, so no duplicate popup.
     const [roomEnded, setRoomEnded] = useState(false)
+    usePageTitle(`Room ${session.room}`)
     const room = useRoomSocket(session, {
         startWaiting: waiting,
         onRoomClosed: (reason) => {
@@ -126,7 +129,7 @@ function StudentRoomScreen({ session, waiting }: { session: Session; waiting: bo
     // Joined before the teacher opened the room: hold here until "room opened".
     if (room.waiting) {
         return (
-            <div className="flex h-screen items-center justify-center bg-white px-4">
+            <main className="flex h-screen items-center justify-center bg-white px-4">
                 <div className="flex w-full max-w-sm flex-col items-center gap-4 rounded-2xl border border-brand bg-white p-9 text-center text-brand shadow-[0_4px_14px_rgba(34,21,116,0.15)]">
                     <div
                         className="h-10 w-10 animate-spin rounded-full border-4 border-brand/20 border-t-brand"
@@ -149,16 +152,21 @@ function StudentRoomScreen({ session, waiting }: { session: Session; waiting: bo
                         Leave
                     </button>
                 </div>
-            </div>
+            </main>
         )
     }
 
     return (
         <div className="flex min-h-screen flex-col bg-white text-black">
+            <SkipLink />
             {/* Leaving unmounts the chat, which disconnects the socket and
                 drops the student from the teacher's hand queue. The student
                 room has no site-wide navbar — this header is the top of the page. */}
             <StudentHeader session={session} room={room} onLeave={leave} />
+
+            <main id={MAIN_CONTENT_ID} className="flex min-h-0 flex-1 flex-col focus:outline-none">
+            {/* The header shows the room visually; screen readers get it as the page heading. */}
+            <h1 className="sr-only">{room.activity ? `Room ${session.room}: ${room.activity.name}` : `Room ${session.room}`}</h1>
 
             {room.reconnecting && (
                 <RoomStatusBanner kind="offline">
@@ -211,6 +219,7 @@ function StudentRoomScreen({ session, waiting }: { session: Session; waiting: bo
                     />
                 }
             />
+            </main>
         </div>
     )
 }

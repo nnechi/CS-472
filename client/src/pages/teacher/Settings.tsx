@@ -4,8 +4,9 @@ import { useNavigate } from "react-router-dom"
 import { getAccount, updateAccount } from "../../api"
 import useAuth from "../../hooks/useAuth"
 import useSessionEnded from "../../hooks/useSessionEnded"
+import usePageTitle from "../../hooks/usePageTitle"
 
-const inputClass = "w-full rounded-lg border border-brand/25 bg-white px-3 py-2.5 text-base text-brand outline-none placeholder:text-gray-400 focus:border-brand focus:ring-2 focus:ring-brand/15"
+const inputClass = "w-full rounded-lg border border-brand/60 bg-white px-3 py-2.5 text-base text-brand outline-none focus:border-brand focus:ring-2 focus:ring-brand"
 const saveClass = "rounded-lg bg-brand px-4 py-2.5 font-medium text-white cursor-pointer hover:bg-brand/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
 const cancelClass = "rounded-lg border border-brand/25 px-4 py-2.5 text-brand cursor-pointer hover:bg-brand-light/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
 
@@ -39,7 +40,7 @@ function PasswordField({ label, name, newPassword = false }: {
                     onClick={() => setVisible((value) => !value)}
                     aria-label={`${visible ? "Hide" : "Show"} ${label.toLowerCase()}`}
                     aria-pressed={visible}
-                    className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-lg text-brand/60 cursor-pointer hover:text-brand focus-visible:outline-2 focus-visible:outline-brand"
+                    className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-lg text-brand/70 cursor-pointer hover:text-brand focus-visible:outline-2 focus-visible:outline-brand"
                 >
                     {visible ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
@@ -51,6 +52,7 @@ function PasswordField({ label, name, newPassword = false }: {
 
 // Account settings use the signed-in session; no user id is sent by the browser.
 export default function Settings() {
+    usePageTitle("Settings")
     const { auth, setAuth } = useAuth()
     const sessionEnded = useSessionEnded()
     const navigate = useNavigate()

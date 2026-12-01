@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import './Features.css';
+import usePageTitle from '../hooks/usePageTitle';
 
 type Feature = {
   id: string;
@@ -85,6 +86,7 @@ function FeatureCard({ title, description, icon }: Feature) {
 }
 
   export default function Features() {
+  usePageTitle("Features");
   return (
     <div className="features-page">
         <h1 className="mb-8 text-4xl font-bold text-brand sm:text-5xl">LittlePointers Tools for Live Coding</h1>

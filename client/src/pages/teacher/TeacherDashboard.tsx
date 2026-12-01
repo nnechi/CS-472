@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import useAuth from "../../hooks/useAuth"
 import useSessionEnded from "../../hooks/useSessionEnded"
+import usePageTitle from "../../hooks/usePageTitle"
 import ActiveRooms from "../../components/ActiveRooms"
 import { listActivities, listRoomStats } from "../../api"
 import type { ActivitySummary, RoomStatSummary } from "../../types"
@@ -11,6 +12,7 @@ import { AverageSessionTile, RecentRoomsTable, RoomsPerWeekChart, StatCard } fro
 
 // /dashboard -- the teacher's home page. Activities and notes are in the ☰ menu.
 export default function TeacherDashboard() {
+    usePageTitle("Dashboard")
     const { auth } = useAuth()
     const sessionEnded = useSessionEnded()
     const navigate = useNavigate()

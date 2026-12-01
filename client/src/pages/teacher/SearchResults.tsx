@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom"
 import { listActivities } from "../../api"
 import useAuth from "../../hooks/useAuth"
 import useSessionEnded from "../../hooks/useSessionEnded"
+import usePageTitle from "../../hooks/usePageTitle"
 import type { ActivitySummary } from "../../types"
 
 // /dashboard/search?q=... -- the teacher's activities whose names match the search.
@@ -12,6 +13,7 @@ export default function SearchResults() {
     const sessionEnded = useSessionEnded()
     const [params] = useSearchParams()
     const query = (params.get("q") ?? "").trim()
+    usePageTitle(query ? `Search results for "${query}"` : "Search")
     const [activities, setActivities] = useState<ActivitySummary[] | null>(null)
     const [loadError, setLoadError] = useState("")
 

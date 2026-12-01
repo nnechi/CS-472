@@ -8,9 +8,12 @@ import shortLogo from "../../assets/LittlePointers Logo/Short Logo.png"
 import useAuth from "../../hooks/useAuth.tsx"
 import { socket } from "../../socket"
 import { Participant } from "../../types"
+import usePageTitle from "../../hooks/usePageTitle"
+import { MAIN_CONTENT_ID } from "../../components/SkipLink"
 
 // Later this can POST /api/rooms so codes are unique and persisted.
 export default function RoomCreation() {
+    usePageTitle("Create a Room")
     const navigate = useNavigate()
 
     // "Start Room" on an activity sends its id here so it starts out the activity is already chosen
@@ -145,7 +148,7 @@ export default function RoomCreation() {
                     <Link to="/dashboard" aria-label="LittlePointers dashboard">
                         <img src={shortLogo} alt="" className="h-10" />
                     </Link>
-                    <h1 className="text-center text-3xl font-bold">LittlePointers</h1>
+                    <h1 className="text-center text-3xl font-bold">Create a Room</h1>
                     <img src={shortLogo} alt="" className="h-10" aria-hidden="true" />
                 </div>
                 {/* Fix later to adjust for backend: delete a room/room code  */}
@@ -162,6 +165,7 @@ export default function RoomCreation() {
             {/* Thin brand line under the header, same as the dashboard's content divider. */}
             <div className="border-t border-brand" aria-hidden="true" />
 
+            <main id={MAIN_CONTENT_ID} className="focus:outline-none">
             <section className="mx-auto mt-8 flex w-full max-w-3xl flex-col gap-6 px-6 pb-8">
             <div className="flex flex-col gap-4 rounded-lg border border-brand/30 p-6">
                 <p className="text-base text-brand/70">Room Code:</p>
@@ -234,6 +238,7 @@ export default function RoomCreation() {
                     </ul>
                 )}
             </div>
+            </main>
         </div>
     )
 }

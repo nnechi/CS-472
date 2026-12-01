@@ -41,7 +41,7 @@ export function HandQueue({ queue, awayIds, onLowerHand, onOpenPrivateChat }: Ha
 
       <div className="p-3">
         {queue.length === 0 ? (
-          <p className="px-1 py-1.5 text-sm text-brand/60">No hands raised right now.</p>
+          <p className="px-1 py-1.5 text-sm text-brand/70">No hands raised right now.</p>
         ) : (
           <ol className="flex flex-col gap-2">
             {queue.map((h, i) => (
@@ -57,7 +57,7 @@ export function HandQueue({ queue, awayIds, onLowerHand, onOpenPrivateChat }: Ha
                 </span>
                 <span className="flex-1 truncate text-sm font-semibold text-brand">
                   {h.username}
-                  {awayIds?.has(h.id) && <span className="font-normal text-brand/60"> (away)</span>}
+                  {awayIds?.has(h.id) && <span className="font-normal text-brand/70"> (away)</span>}
                 </span>
                 <TooltipProvider>
                   <span className="flex items-center gap-2">

@@ -125,7 +125,7 @@ export default function ActiveRooms() {
                                     <span>{room.teacherConnected ? "Open in another tab" : "You're not in the room"}</span>
                                 </p>
                                 {room.closesAt && (
-                                    <p className="text-sm font-semibold text-accent">
+                                    <p className="text-sm font-semibold text-accent-dark">
                                         Closes on its own {until(room.closesAt, now)} unless you rejoin. Everyone's work will be saved to Previous activities.
                                     </p>
                                 )}

@@ -5,6 +5,8 @@ import { TrashIcon } from "../../components/ActivitySVGs"
 import { deletePastRoom, listPastRooms } from "../../api"
 import useSessionEnded from "../../hooks/useSessionEnded"
 import type { PastRoomSummary } from "../../types"
+import usePageTitle from "../../hooks/usePageTitle"
+import { Select, SelectContent, SelectIcon, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
 
 // The order the rooms can be shown in.
 type SortOrder = "newest" | "oldest" | "az" | "za"
@@ -15,6 +17,9 @@ const SORT_LABELS: Record<SortOrder, string> = {
     az: "A-Z",
     za: "Z-A",
 }
+
+// The same orders as value and label pairs, for the "Sort by" select.
+const SORT_ITEMS = (Object.keys(SORT_LABELS) as SortOrder[]).map((value) => ({ value, label: SORT_LABELS[value] }))
 
 // Returns a sorted copy of the rooms. Newest and oldest go by when the room ended.
 function sortRooms(list: PastRoomSummary[], order: SortOrder): PastRoomSummary[] {
@@ -44,6 +49,7 @@ function EyeIcon({ className = "" }: { className?: string }) {
 // /dashboard/previous-activities -- rooms this teacher ran that have ended, newest first.
 // Clicking one opens the read-only teacher room view at /previous-rooms/<code>.
 export default function PreviousActivities() {
+    usePageTitle("Previous Activities")
     // null while loading, so an empty list and an unloaded list look different
     const [rooms, setRooms] = useState<PastRoomSummary[] | null>(null)
     const [listError, setListError] = useState("")
@@ -51,9 +57,6 @@ export default function PreviousActivities() {
 
     // How the list is sorted. Newest-Oldest is the default.
     const [sortOrder, setSortOrder] = useState<SortOrder>("newest")
-    // Whether the sort menu is open, so its arrow can point up while it is open.
-    const [sortOpen, setSortOpen] = useState(false)
-    const sortRef = useRef<HTMLDivElement>(null)
     // The rooms in the chosen order. Null while they are still loading.
     const sortedRooms = useMemo(
         () => (rooms === null ? null : sortRooms(rooms, sortOrder)),
@@ -66,16 +69,6 @@ export default function PreviousActivities() {
     // Keeps the page in range when a delete leaves fewer pages.
     const currentPage = Math.min(page, pageCount - 1)
     const pageRooms = sortedRooms?.slice(currentPage * PAGE_SIZE, currentPage * PAGE_SIZE + PAGE_SIZE) ?? null
-
-    // Closes the sort menu when the user clicks anywhere outside it.
-    useEffect(() => {
-        if (!sortOpen) return
-        function closeIfOutside(event: MouseEvent) {
-            if (sortRef.current && !sortRef.current.contains(event.target as Node)) setSortOpen(false)
-        }
-        document.addEventListener("mousedown", closeIfOutside)
-        return () => document.removeEventListener("mousedown", closeIfOutside)
-    }, [sortOpen])
 
     // The room whose ... menu is open. Only one menu can be open at a time.
     const [openMenuCode, setOpenMenuCode] = useState<string | null>(null)
@@ -175,40 +168,28 @@ export default function PreviousActivities() {
     return (
         <section className="flex h-full flex-col">
             <h1 className="mt-8 text-4xl font-bold">Previous Activities</h1>
+            {/* Base UI's select: arrow keys, Enter, Escape and type-to-find all work from the keyboard. */}
             <div className="mt-4 flex items-center gap-3 pl-4">
-                <label htmlFor="room-sort" className="text-gray-900">sort by:</label>
-                <div ref={sortRef} className="relative">
-                    <button
-                        type="button"
-                        id="room-sort"
-                        aria-haspopup="listbox"
-                        aria-expanded={sortOpen}
-                        onClick={() => setSortOpen((open) => !open)}
-                        className="flex cursor-pointer items-center gap-6 rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900"
-                    >
-                        <span>{SORT_LABELS[sortOrder]}</span>
-                        <span aria-hidden="true">{sortOpen ? "▴" : "▾"}</span>
-                    </button>
-                    {sortOpen && (
-                        <ul role="listbox" aria-labelledby="room-sort" className="absolute left-0 top-full z-20 mt-2 flex w-56 flex-col rounded-lg border-2 border-brand bg-white p-2 shadow-md">
-                            {(Object.keys(SORT_LABELS) as SortOrder[]).map((order) => (
-                                <li
-                                    key={order}
-                                    role="option"
-                                    aria-selected={order === sortOrder}
-                                    onClick={() => {
-                                        setSortOrder(order)
-                                        setPage(0)
-                                        setSortOpen(false)
-                                    }}
-                                    className={`cursor-pointer rounded-md px-3 py-2 text-brand hover:bg-[#ccc9f7] ${order === sortOrder ? "font-semibold" : ""}`}
-                                >
-                                    {SORT_LABELS[order]}
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-                </div>
+                <Select
+                    value={sortOrder}
+                    onValueChange={(value) => {
+                        if (!value) return
+                        setSortOrder(value as SortOrder)
+                        setPage(0)
+                    }}
+                    items={SORT_ITEMS}
+                >
+                    <SelectLabel className="text-gray-900">Sort by</SelectLabel>
+                    <SelectTrigger className="min-w-44 cursor-pointer rounded-lg text-base">
+                        <SelectValue />
+                        <SelectIcon />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {SORT_ITEMS.map((item) => (
+                            <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
             </div>
             <div className="mt-4 min-h-60 flex-1 overflow-y-auto rounded-lg p-4">
                 {displayRooms()}

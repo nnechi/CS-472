@@ -14,6 +14,8 @@ import TeacherHeader from "../../components/chat/TeacherHeader"
 import CodeEditor from "../../components/activity/CodeEditor"
 import { HandQueue } from "../../components/HandQueue"
 import { RoomNotesPanel } from "../../components/TeacherNotes"
+import SkipLink, { MAIN_CONTENT_ID } from "../../components/SkipLink"
+import usePageTitle from "../../hooks/usePageTitle"
 
 // /rooms/:roomId -- the teacher's view of a room: the activity, the chat, the
 // timer, and the raised-hand queue. Students who land here are sent to their
@@ -121,6 +123,11 @@ export function TeacherRoomView({ room, session, onLeave, statusLabel }: Teacher
         }
     }, [room.ended, room.roster, selectedStudentId])
 
+    // Saved (ended) rooms come with a status label. The header shows the room
+    // visually; screen readers get it, with the activity, as the page heading.
+    const roomName = `${statusLabel ? "Saved room" : "Room"} ${session.room}`
+    usePageTitle(roomName)
+
     // Students who lost their connection and can come back, by id.
     const awayIds = new Set(room.roster.filter((s) => s.connected === false).map((s) => s.id))
 
@@ -152,6 +159,7 @@ export function TeacherRoomView({ room, session, onLeave, statusLabel }: Teacher
 
     return (
         <div className="flex min-h-screen flex-col bg-white text-black">
+            <SkipLink />
             <TeacherHeader
                 session={session}
                 room={room}
@@ -165,6 +173,8 @@ export function TeacherRoomView({ room, session, onLeave, statusLabel }: Teacher
                 notesOpen={showNotes}
                 onToggleNotes={() => setShowNotes((open) => !open)}
             />
+            <main id={MAIN_CONTENT_ID} className="flex min-h-0 flex-1 flex-col focus:outline-none">
+            <h1 className="sr-only">{room.activity ? `${roomName}: ${room.activity.name}` : roomName}</h1>
             {!room.ended && room.reconnecting && (
                 <RoomStatusBanner kind="offline">
                     Connection lost. Reconnecting… The room stays open for your students.
@@ -259,6 +269,7 @@ export function TeacherRoomView({ room, session, onLeave, statusLabel }: Teacher
                     />
                 }
             />
+            </main>
         </div>
     )
 }

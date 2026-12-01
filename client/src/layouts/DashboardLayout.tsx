@@ -2,6 +2,7 @@ import { useState } from "react"
 import { Link, NavLink, Outlet } from "react-router-dom"
 import DashboardSearch from "../components/DashboardSearch"
 import AccountMenu from "../components/AccountMenu"
+import SkipLink, { MAIN_CONTENT_ID } from "../components/SkipLink"
 import { FolderIcon, HistoryIcon, HomeIcon, PencilIcon, SettingsIcon } from "../components/MenuIcons"
 import shortLogo from "../assets/LittlePointers Logo/Short Logo.png"
 
@@ -30,6 +31,7 @@ export default function DashboardLayout() {
 
     return(
         <div className="min-h-screen flex flex-col bg-white text-brand">
+            <SkipLink />
             {/* The header has no left padding at any size, so the ☰ button and logo stay in the same place. The button lines up with the closed menu's edge. */}
             <header className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 bg-brand-light py-3 pr-4 sm:h-20 sm:py-0 sm:pr-8">
                 <div className="flex h-14 items-center gap-0">
@@ -90,7 +92,7 @@ export default function DashboardLayout() {
                         </NavLink>
                     </nav>
 
-                <main className="flex-1 border-t border-brand p-6">
+                <main id={MAIN_CONTENT_ID} className="flex-1 border-t border-brand p-6 focus:outline-none">
                     <Outlet />
                 </main>
             </div>

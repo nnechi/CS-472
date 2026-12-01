@@ -1,6 +1,7 @@
 import { Link, useNavigate, useLocation } from "react-router-dom"
 import React, { useEffect, useState } from "react";
 import useAuth from "../hooks/useAuth"
+import usePageTitle from "../hooks/usePageTitle"
 import { login } from "../api"
 import LoginForm from "../components/LoginForm"
 import textLogo from "../assets/LittlePointers Logo/Text Logo.png"
@@ -11,6 +12,7 @@ type SignInForm = {
 };
 
 export default function SignIn() {
+    usePageTitle("Log in")
     const navigate = useNavigate();
     const location = useLocation();
     const from = (location.state as { from?: { pathname?: string } })?.from?.pathname || "/dashboard";
