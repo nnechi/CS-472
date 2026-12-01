@@ -490,7 +490,7 @@ async function archiveRoom(snapshot: RoomSnapshot): Promise<void> {
 
 export async function broadcastParticipants(io : AppServer, room : string){
   const sockets = await io.in([room, lobbyChannel(room)]).fetchSockets();
-  const list : LobbyParticipant[] = sockets.filter((s) => s.data.role === "student").map((s) => ({id : s.id, username : s.data.username}));
+  const list : LobbyParticipant[] = sockets.filter((s) => s.data.role === "student").map((s) => ({id : s.id, username : s.data.username, pup : s.data.pup ?? null}));
   io.to(teacherChannel(room)).emit("participants",list);
 }
 
