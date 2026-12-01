@@ -7,7 +7,7 @@ import PupAvatar, { isPupId } from "../../components/chat/PupAvatar"
 
 import useAuth from "../../hooks/useAuth.tsx"
 import { socket } from "../../socket"
-import { Participant } from "../../types"
+import { Participant, RoomClosedReason } from "../../types"
 
 // Later this can POST /api/rooms so codes are unique and persisted.
 export default function RoomCreation() {
@@ -82,13 +82,20 @@ export default function RoomCreation() {
         if (!auth || !code) return;
 
         const onParticipants = (list: Participant[]) => setParticipants(list);
+        const onRoomClosed = (reason?: RoomClosedReason) => {
+            if (reason !== "activity-deleted") return;
+            window.alert("This activity was deleted, so this room has ended.");
+            navigate("/dashboard", { replace: true });
+        };
 
         socket.on("participants", onParticipants);
+        socket.on("room closed", onRoomClosed);
         socket.connect();
         socket.emit("join", { username: auth.user.name, role: "teacher", room: code });
 
         return () => {
             socket.off("participants", onParticipants);
+            socket.off("room closed", onRoomClosed);
             socket.disconnect();
             setParticipants([]);
         };
