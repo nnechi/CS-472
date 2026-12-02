@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { Link } from "react-router-dom"
 import { cn } from "cn"
 import { SERVER_URL } from "../api"
@@ -25,6 +26,8 @@ interface LoginFormProps {
 }
 
 export default function LoginForm({ submitDisabled = false, errorMessage }: LoginFormProps){
+  const [showPassword, setShowPassword] = useState(false)
+
   return (
     <div className={cn("flex flex-col gap-6")}>
       <Card className="gap-4 text-base [--card-spacing:--spacing(8)]">
@@ -81,7 +84,25 @@ export default function LoginForm({ submitDisabled = false, errorMessage }: Logi
                     Forgot your password?
                   </a>
                 </div>
-                <Input id="password" type="password" required className="h-11 border-[#5A52A6] px-3 text-base md:text-base" />
+                <div className="relative">
+                  <Input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
+                    required
+                    className="h-11 border-[#5A52A6] pl-3 pr-20 text-base md:text-base"
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    aria-controls="password"
+                    onClick={() => setShowPassword((visible) => !visible)}
+                    className="absolute inset-y-0 right-1 my-auto h-9 text-base text-[#1F1666]"
+                  >
+                    {showPassword ? "Hide" : "Show"}
+                  </Button>
+                </div>
               </Field>
               <Field>
                 {errorMessage && (

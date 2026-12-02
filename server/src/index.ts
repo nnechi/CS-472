@@ -13,12 +13,12 @@ import {
   lobbyChannel,
   markLiveRoomOpened,
   registerSocketHandlers,
+  setLiveRoomActivity,
 } from "./socket";
 import { deletePastRoomForHost, pastRoomForHost, pastRoomsForHost } from "./pastRooms";
 import { backfillRoomLogs, roomStatsForHost } from "./roomStats";
 import {
   activityNoteFor,
-  deleteActivityNote,
   notesForTeacher,
   parseNoteText,
   roomNotesFor,
@@ -33,6 +33,7 @@ import {PastRoom} from "./models/PastRoom"
 import {Activity} from "./models/Activity"
 
 import { authConfig } from "./auth/config";
+import { activityDeletionRouter } from "./activityDeletion";
 import { parseActivityInput } from "./activityInput";
 import { splitInitial } from "./parsons/parse";
 import { isObjectIdOrHexString } from "mongoose";
@@ -285,32 +286,7 @@ export function createApp(io : AppServer) {
   });
 
 
-  // deleteActivity(activityId, teacherId): only the teacher who made it can delete it.
-  // Rooms that were using it go back to having no activity.
-  app.delete("/api/activities/:activityId", requireLogin, async (req, res) => {
-    const activityId = req.params.activityId.trim();
-    const teacherId = req.session.user!.id; // from the login, never from the browser
-
-    if (!isObjectIdOrHexString(activityId)) {
-      res.status(400).json({ error: "Invalid activity id." });
-      return;
-    }
-
-    try {
-      const deleted = await Activity.findOneAndDelete({ _id: activityId, teacherId });
-      if (deleted === null) {
-        res.status(404).json({ error: "Cannot find that activity." });
-        return;
-      }
-      await Room.updateMany({ activityId }, { activityId: null });
-      // The teacher's note on it goes with it.
-      await deleteActivityNote(activityId, teacherId);
-      res.status(200).json({ message: "Deleted activity." });
-    } catch (e) {
-      console.error(e);
-      res.status(500).json({ error: "Failed to delete the activity." });
-    }
-  });
+  app.use(activityDeletionRouter(io));
 
   // Sets which activity a room uses. Only the room's host can change it, and
   // only with an activity they made, while the room is still open.
@@ -337,6 +313,7 @@ export function createApp(io : AppServer) {
       if (updated === null) {
         res.status(404).json({ error: "Cannot find room!" });
       } else {
+        setLiveRoomActivity(c, activityId);
         res.status(200).json({ message: "Saved activity." });
       }
     } catch (e) {

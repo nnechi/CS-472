@@ -82,7 +82,7 @@ export default function Activity({ activity, onDelete, menuOpen, onMenuToggle, o
     // Function to handle the deleting process
     async function handleDelete(){
         // Creates a popup window to confirm the delete. If they do not confirm the delete, then do nothing
-        if (!window.confirm(`Delete "${name}"? This cannot be undone.`)) return
+        if (!window.confirm(`Delete "${name}"? Rooms using this activity will end and all participants will be disconnected. This cannot be undone.`)) return
 
         // Deletion has been confirmed, so delete request has started. Set deleting boolean to true
         setDeleting(true)

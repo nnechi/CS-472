@@ -12,7 +12,8 @@
     "test:browser-run": "node --import tsx --test src/browserRun.test.ts",
     "test:account": "node --import tsx --test src/auth/account.test.ts src/auth/loginLimiter.test.ts",
     "test:output": "node --import tsx --test src/outputCheck.test.ts",
-    "test": "node --import tsx --test src/parsons/parse.test.ts src/browserRun.test.ts src/auth/account.test.ts src/auth/loginLimiter.test.ts src/outputCheck.test.ts"
+    "test": "node --import tsx --test src/parsons/parse.test.ts src/browserRun.test.ts src/auth/account.test.ts src/auth/loginLimiter.test.ts src/outputCheck.test.ts src/activityDeletion.test.ts",
+    "test:activity-deletion": "node --import tsx --test src/activityDeletion.test.ts"
   },
   "dependencies": {
     "connect-mongo": "^5.1.0",
@@ -30,6 +31,7 @@
     "@types/express": "^4.17.21",
     "@types/express-session": "1.19.0",
     "@types/node": "^20.14.11",
+    "socket.io-client": "^4.8.4",
     "tsx": "^4.16.2"
   }
 }

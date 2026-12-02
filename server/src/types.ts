@@ -281,7 +281,7 @@ export interface ActiveRoomSummary {
 
 // Why a room closed: its teacher ended it, it closed itself after the teacher
 // was away too long, or it ran out its time with nobody in it.
-export type RoomClosedReason = "ended" | "teacher-away" | "expired";
+export type RoomClosedReason = "ended" | "teacher-away" | "expired" | "activity-deleted";
 
 // The room's countdown timer. remainingMs is the time left right now, and
 // running means it is counting down.
@@ -430,6 +430,8 @@ export interface ClientToServerEvents {
 }
 
 export interface Participant  {
+  // The student's pup avatar, when they have picked one.
+  pup? : string | null;
   id : string; 
   username : string; 
 }
