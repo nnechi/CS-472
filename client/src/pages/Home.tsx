@@ -10,6 +10,7 @@ import { Link, useLocation } from "react-router-dom"
 import { Eye, Hand, Hourglass, MessageSquareOff, NotebookPen, PawPrint, Play, Ticket, UserX } from "lucide-react"
 import codingRoomPic from "../assets/home/example.png"
 import PupAvatar from "../components/chat/PupAvatar"
+import usePageTitle from "../hooks/usePageTitle"
 
 // Makes a colored band stretch the full width of the screen, even though the
 // page sits inside the layout's centered column.
@@ -103,6 +104,8 @@ const AUDIENCES = [
 ]
 
 export default function Home() {
+    usePageTitle()
+
     // When the address is /#features, /#about or /#how, scroll smoothly to that
     // section. "key" makes a second click on the same menu link scroll again.
     const { hash, key } = useLocation()

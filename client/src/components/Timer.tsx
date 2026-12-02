@@ -224,7 +224,7 @@ export default function Timer({
                     onChange={(e) => setMinutesInput(e.target.value)}
                     aria-invalid={!validMinutes}
                     aria-describedby={!validMinutes ? minutesErrorId : undefined}
-                    className="w-full rounded-md border border-brand/30 bg-white px-3 py-2 text-brand focus:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                    className="w-full rounded-md border border-brand/60 bg-white px-3 py-2 text-brand focus:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                   />
                   {!validMinutes && (
                     <p id={minutesErrorId} role="alert" className="text-sm text-red-600">

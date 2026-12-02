@@ -166,6 +166,8 @@ export default function CodeEditor({
             : !canRun
                 ? (activity.language ? `Execution is not available for this activity’s language (${activity.language}).` : "The teacher needs to set a programming language for this activity.")
                 : "";
+    // Monaco's shortcut that switches Tab between indenting and moving focus.
+    const tabFocusKeys = /Mac|iPhone|iPad|iPod/.test(navigator.userAgent) ? "Control+Shift+M" : "Ctrl+M";
     const status = runHere ? runStatus(runHere) : null;
     const output = runHere ? runHere.output : outputs[index] ?? "";
     const finished = runHere?.status === "idle" && runHere.outcome?.type === "finished" ? runHere.outcome.result : null;
@@ -190,6 +192,11 @@ export default function CodeEditor({
             }
         }
         if (readOnly) return;
+        // Take focus only when nothing else has it: when the room opens, or when a
+        // new question replaces the editor being typed in. Changing questions never
+        // pulls focus out of the chat or a header button.
+        const active = document.activeElement;
+        if (active && active !== document.body && active.tagName !== "MAIN") return;
         editor.setPosition({ lineNumber: 2, column: 1 });
         editor.focus();
     };
@@ -198,9 +205,9 @@ export default function CodeEditor({
         <section className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
             {/* The question number on the left, Run (and Stop while busy) on the right. */}
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-xl font-semibold">
+                <h2 className="text-xl font-semibold">
                     Question {index + 1} of {activity.questions.length}
-                </p>
+                </h2>
 
                 {onRun && (
                     <div className="flex flex-wrap items-center gap-3">
@@ -225,6 +232,13 @@ export default function CodeEditor({
             </div>
             {editError && <p role="alert" className="text-sm text-red-700">{editError}</p>}
             {!canRun && !readOnly && <p className="text-sm text-gray-600">{activity.language ? `Execution is not available for this activity’s language (${activity.language}).` : "The teacher needs to set a programming language for this activity."}</p>}
+            {/* The editor keeps Tab for indenting, so say how to leave it with the keyboard. */}
+            {!readOnly && (
+                <p className="text-sm text-gray-600">
+                    In the code editor, Tab adds an indent. Press <kbd className="rounded border border-gray-400 px-1">{tabFocusKeys}</kbd> to
+                    make Tab move out of the editor instead, and press it again to switch back.
+                </p>
+            )}
             {/* 4 quadrants */}
             {/* added overflow-hidden so nothing pokes past the rounded border */}
             <ResizablePanelGroup
@@ -245,7 +259,7 @@ export default function CodeEditor({
                 {/* Quadrant 3 - Correct output */ }
                 <ResizablePanel defaultSize="45%">
                     <div className="flex h-full flex-col gap-3 p-6">
-                        <p className="text-2xl font-semibold">Correct Output</p>
+                        <h3 className="text-2xl font-semibold">Correct Output</h3>
                         <p className="text-lg whitespace-pre-wrap">{question.output}</p>
                     </div>
                 </ResizablePanel>
@@ -291,7 +305,7 @@ export default function CodeEditor({
                 <ResizablePanel defaultSize="25%">
                     <div className={`flex h-full flex-col gap-2 overflow-auto p-6 ${outputBox}`}>
                         <div className="flex flex-wrap items-center gap-3">
-                            <p className="font-semibold text-2xl">{onRun ? "Your" : "Student"} Output</p>
+                            <h3 className="font-semibold text-2xl">{onRun ? "Your" : "Student"} Output</h3>
                             {check && (
                                 <span role="status" className={`rounded-full px-3 py-0.5 text-sm font-semibold text-white ${check.correct ? "bg-green-700" : "bg-red-700"}`}>
                                     {check.correct ? "✓ Correct" : "✗ Doesn't match"}

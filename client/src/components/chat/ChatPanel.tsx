@@ -18,9 +18,8 @@ export default function ChatPanel({ room, username, privateLabel }: ChatPanelPro
   ];
 
   return (
-    // Keyed by chat so a half-typed message never lands in the wrong chat.
     <ChatWindow
-      key={room.activeChatId}
+      chatId={room.activeChatId}
       messages={room.messages[room.activeChatId] ?? []}
       username={username}
       placeholder={room.activeChatId === GROUP_CHAT_ID ? "Type a message..." : "Type a private message..."}

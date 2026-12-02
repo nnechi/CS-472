@@ -25,7 +25,7 @@ interface StudentHeaderProps {
 // language.
 export default function StudentHeader({ session, room, onLeave } : StudentHeaderProps){
     return (
-        <div className="border-b border-brand bg-brand-light">
+        <header className="border-b border-brand bg-brand-light">
             <div className="flex flex-col gap-3 px-4 py-3 sm:px-8 md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:items-center md:gap-4">
                 <div className="flex min-w-0 flex-wrap items-center gap-4">
                     <img src={shortLogo} alt="LittlePointers" className="h-14 w-14 shrink-0" />
@@ -66,6 +66,6 @@ export default function StudentHeader({ session, room, onLeave } : StudentHeader
                     <ActivityInfo activity={room.activity} />
                 </div>
             )}
-        </div>
+        </header>
     )
 }

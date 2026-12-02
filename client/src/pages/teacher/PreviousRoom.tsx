@@ -3,6 +3,7 @@ import useAuth from "../../hooks/useAuth"
 import { usePastRoom } from "../../hooks/usePastRoom"
 import { normalizeRoomCode } from "../../utils/roomCode"
 import { TeacherRoomView } from "./TeacherRoom"
+import usePageTitle from "../../hooks/usePageTitle"
 
 // /previous-rooms/:roomId -- a room the teacher already ended, read-only: every
 // student's saved work, the group chat and the private chats. No socket is
@@ -24,9 +25,11 @@ export default function PreviousRoom() {
 function PreviousRoomScreen({ roomCode, username }: { roomCode: string; username: string }) {
     const navigate = useNavigate()
     const room = usePastRoom(roomCode)
+    // The same title TeacherRoomView gives a saved room, so it holds while loading too.
+    usePageTitle(`Saved room ${roomCode}`)
 
     if (room.status === "loading") {
-        return <p className="p-8 text-brand">Loading room…</p>
+        return <main className="p-8 text-brand"><p>Loading room…</p></main>
     }
 
     // No saved room with this code for this teacher (for example, it was deleted). Send the teacher to a
@@ -37,12 +40,12 @@ function PreviousRoomScreen({ roomCode, username }: { roomCode: string; username
 
     if (room.status === "error") {
         return (
-            <div className="flex flex-col items-start gap-3 p-8 text-brand">
+            <main className="flex flex-col items-start gap-3 p-8 text-brand">
                 <p role="alert">{room.errorMessage}</p>
                 <Link to="/dashboard/previous-activities" className="font-semibold underline">
                     Back to previous activities
                 </Link>
-            </div>
+            </main>
         )
     }
 

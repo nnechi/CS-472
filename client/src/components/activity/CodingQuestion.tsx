@@ -11,7 +11,7 @@ export default function CodingQuestion({ item, onChange } : CodingQuestionProps)
         <label className="flex flex-col gap-1 text-base text-brand/70">
             Correct output
             <textarea
-                className="min-h-32 rounded-lg border border-brand/30 p-3 text-base text-brand focus:border-brand focus:outline-none"
+                className="min-h-32 rounded-lg border border-brand/60 p-3 text-base text-brand focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand"
                 value={item.output}
                 onChange={(e) => onChange({ output: e.target.value })}
                 placeholder="Enter the correct output for the question..."

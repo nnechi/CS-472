@@ -1,3 +1,4 @@
+import { KeyboardEvent, useEffect, useRef } from "react";
 import type { RoomView } from "../../hooks/roomView";
 import { GROUP_CHAT_ID, PrivateChat } from "../../types";
 import ChatPanel from "./ChatPanel";
@@ -21,12 +22,50 @@ export default function ChatWidget({ room, username, privateLabel }: ChatWidgetP
   // const unreadTotal = Object.values(room.unread).reduce((sum, n) => sum + n, 0);
   const isTeacher = room.role === "teacher";
 
+  const chatButtonRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  // Where focus goes once the chat opens or closes from its own buttons (or
+  // Escape): into the chat, or back to the Chat button. The chat can also open
+  // by itself (e.g. a student whose teacher starts a private chat), and then
+  // focus stays where the person is.
+  const moveFocusTo = useRef<"chat" | "button" | null>(null);
+
+  useEffect(() => {
+    const target = moveFocusTo.current;
+    moveFocusTo.current = null;
+    if (target === "chat" && room.chatOpen) {
+      // The message box, or Close when the chat is read-only (an ended room).
+      const panel = panelRef.current;
+      (panel?.querySelector<HTMLElement>("input") ?? panel?.querySelector<HTMLElement>("button"))?.focus();
+    } else if (target === "button" && !room.chatOpen) {
+      chatButtonRef.current?.focus();
+    }
+  }, [room.chatOpen]);
+
+  function openChat() {
+    moveFocusTo.current = "chat";
+    room.setChatOpen(true);
+  }
+
+  function closeChat() {
+    moveFocusTo.current = "button";
+    room.setChatOpen(false);
+  }
+
+  // Escape closes the chat from anywhere inside it.
+  function closeOnEscape(event: KeyboardEvent<HTMLElement>) {
+    if (event.key !== "Escape" || event.nativeEvent.isComposing) return;
+    event.preventDefault();
+    closeChat();
+  }
+
   if (!room.chatOpen) {
     return (
       <button
+        ref={chatButtonRef}
         type="button"
         className="fixed right-4 bottom-4 z-50 flex items-center gap-2 rounded-full bg-brand px-5 py-3 font-semibold text-white shadow-[0_4px_14px_rgba(34,21,116,0.35)] cursor-pointer hover:bg-brand/90"
-        onClick={() => room.setChatOpen(true)}
+        onClick={openChat}
         aria-label={unreadTotal > 0 ? `Open chat, ${unreadTotal} new messages` : "Open chat"}
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -43,9 +82,13 @@ export default function ChatWidget({ room, username, privateLabel }: ChatWidgetP
   }
 
   return (
+    // Never taller than the window minus its margins, so the header and Close
+    // stay on screen when the page is zoomed in (it was a fixed 32rem).
     <section
+      ref={panelRef}
       aria-label="Chat"
-      className={`fixed inset-x-0 bottom-0 z-50 flex h-[70vh] flex-col overflow-hidden border border-brand bg-white shadow-[0_8px_24px_rgba(34,21,116,0.25)] sm:inset-x-auto sm:right-4 sm:bottom-4 sm:h-[32rem] sm:w-[24rem] sm:rounded-xl ${
+      onKeyDown={closeOnEscape}
+      className={`fixed inset-x-0 bottom-0 z-50 flex h-[70vh] flex-col overflow-hidden border border-brand bg-white shadow-[0_8px_24px_rgba(34,21,116,0.25)] sm:inset-x-auto sm:right-4 sm:bottom-4 sm:h-[min(32rem,calc(100dvh_-_2rem))] sm:w-[24rem] sm:rounded-xl ${
         // Teachers see the same window as students, with a mint background
         // behind the messages and the tabs.
         isTeacher ? "[&_[role=tablist]]:bg-brand-light/40 [&_ul]:bg-brand-light/40" : ""
@@ -74,7 +117,7 @@ export default function ChatWidget({ room, username, privateLabel }: ChatWidgetP
         <button
           type="button"
           className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg hover:bg-white/10"
-          onClick={() => room.setChatOpen(false)}
+          onClick={closeChat}
           aria-label="Close chat"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">

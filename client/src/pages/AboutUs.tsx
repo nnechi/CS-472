@@ -1,3 +1,5 @@
+import usePageTitle from "../hooks/usePageTitle"
+
 function AlertIcon() {
     return (
         <svg
@@ -17,8 +19,10 @@ function AlertIcon() {
 }
 
 export default function AboutUs() {
+    usePageTitle("About Us")
+
     return (
-        <main>
+        <div>
             <section className="w-full px-6 pb-20 pt-4 sm:px-12"> 
                  <div className="mx-auto max-w-6xl">
                      <h1 className="text-4xl font-bold text-brand sm:text-5xl">
@@ -69,6 +73,6 @@ export default function AboutUs() {
                      
                  </div>
             </section>
-        </main>
+        </div>
     );
 }

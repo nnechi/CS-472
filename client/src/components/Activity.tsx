@@ -114,30 +114,36 @@ export default function Activity({ activity, onDelete, menuOpen, onMenuToggle, o
 
     return (
         <div>
-        {/* Hovering anywhere on the box shows the preview below it. It stays closed while the ... menu is open. */}
-        <Popover open={previewOpen && !menuOpen} onOpenChange={setPreviewOpen}>
-        <PopoverTrigger
-            openOnHover
-            delay={200}
-            closeDelay={150}
-            nativeButton={false}
-            render={<div />}
-            className="group rounded-lg p-4 hover:bg-brand-light data-popup-open:bg-brand-light"
-        >
+        {/* The row lights up on hover and while its preview is open. */}
+        <div className="group rounded-lg p-4 hover:bg-brand-light has-[[data-popup-open]]:bg-brand-light">
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-white group-hover:bg-brand-light">
                         <NoteIcon className="text-brand" />
                     </span>
                     <div>
-                        <p className="text-lg">{name}</p>
+                        {/* The name opens the preview below it: on hover, or with a click, Enter or Space.
+                            Only the name, so the ... button isn't inside another button. The preview
+                            stays closed while the ... menu is open. */}
+                        <Popover open={previewOpen && !menuOpen} onOpenChange={setPreviewOpen}>
+                            <PopoverTrigger
+                                openOnHover
+                                delay={200}
+                                closeDelay={150}
+                                className="cursor-pointer rounded-md text-left text-lg underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                            >
+                                {name}
+                            </PopoverTrigger>
+                            <PopoverContent side="bottom" align="start" collisionPadding={ACTIVITY_PREVIEW_COLLISION_PADDING} className={ACTIVITY_PREVIEW_CLASS}>
+                                <ActivityPreview activity={activity} />
+                            </PopoverContent>
+                        </Popover>
                         <p className="text-sm text-gray-600">
                             {questionCount} {questionCount === 1 ? "question" : "questions"} · Created {new Date(createdAt).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}
                         </p>
                     </div>
                 </div>
-                {/* Clicks on the ... button and its menu stay here, so they don't also toggle the preview. */}
-                <div ref={moreRef} className="group/more relative" onClick={(e) => e.stopPropagation()}>
+                <div ref={moreRef} className="group/more relative">
                     <button
                         type="button"
                         className="relative isolate flex h-10 w-10 items-center justify-center rounded-full text-2xl leading-none text-gray-600 cursor-pointer before:absolute before:inset-0 before:-z-10 before:translate-y-1 before:rounded-full before:content-[''] hover:text-black hover:before:bg-neutral-100"
@@ -206,11 +212,7 @@ export default function Activity({ activity, onDelete, menuOpen, onMenuToggle, o
                 </div>
             </div>
             {deleteError && <p className="mt-2 text-red-600">{deleteError}</p>}
-        </PopoverTrigger>
-        <PopoverContent side="bottom" align="start" collisionPadding={ACTIVITY_PREVIEW_COLLISION_PADDING} className={ACTIVITY_PREVIEW_CLASS}>
-            <ActivityPreview activity={activity} />
-        </PopoverContent>
-        </Popover>
+        </div>
         {/* The teacher's private notes on this activity, saved as they type.
             Kept outside the hover area so typing in them doesn't open the preview on top of them. */}
         {notesOpen && (

@@ -90,7 +90,7 @@ export default function TeacherHeader({
     const onLastQuestion = index === questions.length - 1
 
     return (
-        <div className="border-b border-brand bg-brand-light text-brand">
+        <header className="border-b border-brand bg-brand-light text-brand">
             <div className="flex flex-col gap-3 px-4 py-3 sm:px-8 md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:items-center md:gap-4">
                 <div className="flex min-w-0 flex-wrap items-center gap-3 sm:gap-4">
                     <img src={shortLogo} alt="LittlePointers" className="h-14 w-14 shrink-0" />
@@ -222,6 +222,6 @@ export default function TeacherHeader({
                     )}
                 </div>
             )}
-        </div>
+        </header>
     )
 }

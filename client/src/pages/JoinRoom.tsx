@@ -4,6 +4,7 @@ import { ROOM_CODE_MAX_LENGTH, normalizeRoomCode } from "../utils/roomCode"
 import { hasStudentKey } from "../utils/studentKey"
 import { getRoomStatus } from "../api.ts";
 import PupAvatar, { PUPS, PUP_IDS, type PupId, loadPupId, randomPupId, savePupId } from "../components/chat/PupAvatar"
+import usePageTitle from "../hooks/usePageTitle"
 
 // Students land here, enter the room code their teacher shared, and go straight
 // into the room. No account is needed. The name is only shown in the chat and
@@ -11,6 +12,7 @@ import PupAvatar, { PUPS, PUP_IDS, type PupId, loadPupId, randomPupId, savePupId
 // like joining a Zoom meeting, the student also picks a pup here,
 // all on one screen. The pup can't be changed once they are in the room.
 export default function JoinRoom() {
+    usePageTitle("Join a Room")
     const navigate = useNavigate()
     // A shared link (/rooms/<CODE>) lands here as /joinroom?code=<CODE>, so the code starts filled in.
     // The student still types their name and presses Join.
@@ -75,7 +77,7 @@ export default function JoinRoom() {
                     <label htmlFor="roomCode" className="font-bold">Room code</label>
                     <input
                         id="roomCode"
-                        className="rounded-lg border-2 border-brand/40 bg-white px-3 py-3 text-center text-xl uppercase tracking-widest text-brand placeholder:normal-case placeholder:tracking-normal placeholder:text-lg placeholder:text-brand/50 focus:border-brand focus:outline-none focus:ring-4 focus:ring-pop"
+                        className="rounded-lg border-2 border-brand/60 bg-white px-3 py-3 text-center text-xl uppercase tracking-widest text-brand placeholder:normal-case placeholder:tracking-normal placeholder:text-lg focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand"
                         value={code}
                         onChange={(e) => {
                             setCode(e.target.value)
@@ -91,7 +93,7 @@ export default function JoinRoom() {
                     <label htmlFor="displayName" className="font-bold">Your name</label>
                     <input
                         id="displayName"
-                        className="rounded-lg border-2 border-brand/40 bg-white px-3 py-3 text-lg text-brand placeholder:text-brand/50 focus:border-brand focus:outline-none focus:ring-4 focus:ring-pop"
+                        className="rounded-lg border-2 border-brand/60 bg-white px-3 py-3 text-lg text-brand focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand"
                         value={name}
                         onChange={(e) => {
                             setName(e.target.value)

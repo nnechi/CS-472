@@ -8,6 +8,8 @@ import { codeLines, effectiveRequireDragging, UPLOAD_LIMIT } from "../../compone
 import useAuth from "../../hooks/useAuth"
 import shortLogo from "../../assets/LittlePointers Logo/Short Logo.png"
 import AccountMenu from "../../components/AccountMenu"
+import SkipLink, { MAIN_CONTENT_ID } from "../../components/SkipLink"
+import usePageTitle from "../../hooks/usePageTitle"
 import {
     ACTIVITY_MAX_LENGTH,
     ACTIVITY_MAX_QUESTIONS,
@@ -65,6 +67,7 @@ export default function CreateActivity(){
     const navigate = useNavigate()
     const { activityId } = useParams()
     const isEditing = Boolean(activityId)
+    usePageTitle(isEditing ? "Edit Activity" : "Create Activity")
     const { auth, setAuth } = useAuth()
     const [name, setName] = useState("")
     const [type, setType] = useState<ActivityType>("coding")
@@ -212,15 +215,15 @@ export default function CreateActivity(){
 
     if (isEditing && loading) {
         return (
-            <div className="flex min-h-dvh flex-col items-center justify-center gap-4 text-brand">
+            <main className="flex min-h-dvh flex-col items-center justify-center gap-4 text-brand">
                 <p className="text-2xl font-semibold">Loading activity...</p>
-            </div>
+            </main>
         )
     }
 
     if (isEditing && loadError) {
         return (
-            <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center text-brand">
+            <main className="flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center text-brand">
                 <p role="alert" className="text-2xl font-semibold">{loadError}</p>
                 <button
                     type="button"
@@ -229,7 +232,7 @@ export default function CreateActivity(){
                 >
                     Back to Activities
                 </button>
-            </div>
+            </main>
         )
     }
 
@@ -237,6 +240,7 @@ export default function CreateActivity(){
         // On desktop the page is at least the window's height and grows past it when
         // needed. The questions section has a minimum height so it never gets squished.
         <div className="flex flex-col md:min-h-dvh">
+            <SkipLink />
             <header className="flex shrink-0 flex-wrap items-center justify-between gap-x-8 gap-y-3 bg-brand-light py-3 pr-4 sm:h-20 sm:py-0 sm:pr-8">
                 <div className="ml-4 flex h-14 items-center gap-0 sm:ml-8">
                     {/* Short logo at every screen size. It goes back to the dashboard. */}
@@ -249,6 +253,7 @@ export default function CreateActivity(){
                 <AccountMenu />
             </header>
 
+            <main id={MAIN_CONTENT_ID} className="flex flex-col focus:outline-none md:min-h-0 md:flex-1">
             <form
                 className="mt-6 flex w-full flex-col px-4 text-brand sm:px-8 md:min-h-0 md:flex-1"
                 onSubmit={handleSubmit}
@@ -277,7 +282,7 @@ export default function CreateActivity(){
                             <label className="flex flex-1 flex-col gap-2 text-2xl font-semibold">
                                 Name
                                 <input
-                                    className="rounded-lg border border-brand/20 bg-white px-4 py-3 text-xl font-normal text-brand placeholder:text-brand/50 focus:border-brand focus:outline-none focus:ring-2 focus:ring-pop"
+                                    className="rounded-lg border border-brand/60 bg-white px-4 py-3 text-xl font-normal text-brand focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand"
                                     value={name}
                                     onChange={(e) => setName(e.target.value)}
                                     placeholder="Name your activity..."
@@ -293,7 +298,7 @@ export default function CreateActivity(){
                                         <select
                                             // appearance:base-select lets the open list use the page's font and styles
                                             // (Chrome/Edge). Other browsers ignore it and show their own menu.
-                                            className="w-full cursor-pointer appearance-none rounded-lg border border-brand/20 bg-white py-3 pl-4 pr-10 text-xl font-normal text-brand focus:border-brand focus:outline-none focus:ring-2 focus:ring-pop supports-[appearance:base-select]:[appearance:base-select] [&::picker-icon]:hidden [&::picker(select)]:[appearance:base-select] [&::picker(select)]:mt-1 [&::picker(select)]:rounded-lg [&::picker(select)]:border [&::picker(select)]:border-brand/20 [&::picker(select)]:bg-white [&::picker(select)]:p-1 [&::picker(select)]:shadow-lg [&_option]:cursor-pointer [&_option]:rounded-md [&_option]:px-3 [&_option]:py-2 [&_option]:text-xl [&_option]:text-brand [&_option:checked]:bg-pop/50 [&_option:disabled]:text-brand/50 [&_option:hover]:bg-pop/40 [&_option::checkmark]:hidden"
+                                            className="w-full cursor-pointer appearance-none rounded-lg border border-brand/60 bg-white py-3 pl-4 pr-10 text-xl font-normal text-brand focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand supports-[appearance:base-select]:[appearance:base-select] [&::picker-icon]:hidden [&::picker(select)]:[appearance:base-select] [&::picker(select)]:mt-1 [&::picker(select)]:rounded-lg [&::picker(select)]:border [&::picker(select)]:border-brand/20 [&::picker(select)]:bg-white [&::picker(select)]:p-1 [&::picker(select)]:shadow-lg [&_option]:cursor-pointer [&_option]:rounded-md [&_option]:px-3 [&_option]:py-2 [&_option]:text-xl [&_option]:text-brand [&_option:checked]:bg-pop/50 [&_option:disabled]:text-brand/50 [&_option:hover]:bg-pop/40 [&_option::checkmark]:hidden"
                                             value={language}
                                             onChange={(e) => setLanguage(e.target.value as ProgrammingLanguage)}
                                             required
@@ -317,7 +322,7 @@ export default function CreateActivity(){
                                     return (
                                         <label
                                             key={option}
-                                            className="relative flex cursor-pointer items-start gap-4 rounded-xl border border-brand/15 bg-white p-4 pr-12 hover:border-brand/40 has-[:checked]:border-2 has-[:checked]:border-brand has-[:checked]:bg-pop/25 has-[:checked]:p-[15px] has-[:checked]:pr-[47px] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-pop"
+                                            className="relative flex cursor-pointer items-start gap-4 rounded-xl border border-brand/15 bg-white p-4 pr-12 hover:border-brand/40 has-[:checked]:border-2 has-[:checked]:border-brand has-[:checked]:bg-pop/25 has-[:checked]:p-[15px] has-[:checked]:pr-[47px] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand"
                                         >
                                             <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-pop/60">
                                                 {option === "coding" ? (
@@ -386,7 +391,7 @@ export default function CreateActivity(){
                                             </span>
                                             <span className="flex min-w-0 flex-col">
                                                 <span className="text-xl font-bold">Question {index + 1}</span>
-                                                <span className={`truncate text-base ${index === selected ? "text-white/80" : "text-brand/60"}`}>
+                                                <span className={`truncate text-base ${index === selected ? "text-white/80" : "text-brand/70"}`}>
                                                     {item.question.trim() || "Not written yet"}
                                                 </span>
                                             </span>
@@ -398,7 +403,7 @@ export default function CreateActivity(){
                                                 className={`absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md opacity-0 group-hover:opacity-100 focus-visible:opacity-100 ${
                                                     index === selected
                                                         ? "text-white/80 hover:bg-white/15 hover:text-white"
-                                                        : "text-brand/60 hover:bg-brand/10 hover:text-brand"
+                                                        : "text-brand/70 hover:bg-brand/10 hover:text-brand"
                                                 }`}
                                                 onClick={() => removeQuestion(index)}
                                                 aria-label={`Remove question ${index + 1}`}
@@ -442,7 +447,7 @@ export default function CreateActivity(){
                                     <label className="flex flex-col gap-2 text-2xl font-semibold md:flex-1">
                                         Question
                                         <textarea
-                                            className="h-48 resize-none md:h-auto md:min-h-48 md:flex-1 overflow-y-auto rounded-lg border border-brand/20 p-4 text-xl font-normal text-brand placeholder:text-brand/50 focus:border-brand focus:outline-none focus:ring-2 focus:ring-pop"
+                                            className="h-48 resize-none md:h-auto md:min-h-48 md:flex-1 overflow-y-auto rounded-lg border border-brand/60 p-4 text-xl font-normal text-brand focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand"
                                             value={current.question}
                                             onChange={(e) => updateQuestion(selected, { question: e.target.value })}
                                             placeholder={type === "coding" ? "Write the programming challenge..." : "Write what the finished code should do..."}
@@ -454,7 +459,7 @@ export default function CreateActivity(){
                                     {type === "coding" ? (
                                         // Styles CodingQuestion's output box as a terminal from here.
                                         // The label text is 32px tall with an 8px gap, so the box starts 40px down.
-                                        <div className="relative flex flex-col md:flex-1 [&_label]:flex-1 [&_label]:gap-2 [&_label]:text-2xl [&_label]:font-semibold [&_label]:text-brand [&_textarea]:min-h-64 [&_textarea]:flex-1 [&_textarea]:resize-none [&_textarea]:rounded-lg [&_textarea]:border-0 [&_textarea]:bg-[#16113f] [&_textarea]:px-4 [&_textarea]:pb-4 [&_textarea]:pt-16 [&_textarea]:font-mono [&_textarea]:text-lg [&_textarea]:text-white [&_textarea::placeholder]:text-white/40 [&_textarea:focus]:ring-2 [&_textarea:focus]:ring-pop">
+                                        <div className="relative flex flex-col md:flex-1 [&_label]:flex-1 [&_label]:gap-2 [&_label]:text-2xl [&_label]:font-semibold [&_label]:text-brand [&_textarea]:min-h-64 [&_textarea]:flex-1 [&_textarea]:resize-none [&_textarea]:rounded-lg [&_textarea]:border-0 [&_textarea]:bg-[#16113f] [&_textarea]:px-4 [&_textarea]:pb-4 [&_textarea]:pt-16 [&_textarea]:font-mono [&_textarea]:text-lg [&_textarea]:text-white [&_textarea:focus]:ring-2 [&_textarea:focus]:ring-pop">
                                             <div className="pointer-events-none absolute inset-x-0 top-10 flex items-center gap-2 rounded-t-lg border-b border-white/10 bg-[#221a55] px-4 py-2.5 font-mono text-base text-white/90">
                                                 <span aria-hidden="true">&gt;_</span> output
                                             </div>
@@ -488,7 +493,7 @@ export default function CreateActivity(){
                                 Only you can see these. They're kept with the activity and shown every time you use it.
                             </span>
                             <textarea
-                                className="min-h-32 resize-y rounded-lg border border-brand/20 bg-white px-4 py-3 text-xl font-normal text-brand placeholder:text-brand/50 focus:border-brand focus:outline-none focus:ring-2 focus:ring-pop"
+                                className="min-h-32 resize-y rounded-lg border border-brand/60 bg-white px-4 py-3 text-xl font-normal text-brand focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand"
                                 value={notes}
                                 onChange={(e) => setNotes(e.target.value)}
                                 placeholder="Things to remember when you run this activity..."
@@ -528,6 +533,7 @@ export default function CreateActivity(){
                     </div>
                 </div>
             </form>
+            </main>
         </div>
     )
 }

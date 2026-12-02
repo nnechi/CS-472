@@ -40,7 +40,7 @@ export default function StudentSelector({ students, selectedId, onSelect }: Stud
             ]}
         >
             <SelectTrigger aria-label="Select a student" className="cursor-pointer">
-                <Users className="size-4 shrink-0 text-brand/60" aria-hidden="true" />
+                <Users className="size-4 shrink-0 text-brand/70" aria-hidden="true" />
                 <SelectValue placeholder={hasStudents ? "Select a student" : "No students yet"} />
                 <SelectIcon />
             </SelectTrigger>
@@ -50,7 +50,7 @@ export default function StudentSelector({ students, selectedId, onSelect }: Stud
                     <SelectItem
                         key={student.id}
                         value={student.id}
-                        className={`data-highlighted:bg-[#ccc9f7] ${student.connected === false ? "text-brand/60" : ""}`}
+                        className={`data-highlighted:bg-[#ccc9f7] ${student.connected === false ? "text-brand/70" : ""}`}
                     >
                         {studentLabel(student)}
                     </SelectItem>

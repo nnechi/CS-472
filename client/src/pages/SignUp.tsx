@@ -4,6 +4,7 @@ import SignupForm from "../components/SignupForm"
 import textLogo from "../assets/LittlePointers Logo/Text Logo.png"
 import { signup } from "../api"
 import useAuth from "../hooks/useAuth"
+import usePageTitle from "../hooks/usePageTitle"
 
 // Regex for username and password
 // Rules for username: must use first and last name with a space separating them
@@ -28,6 +29,7 @@ type SignUpValues = {
 // This component renders the sign up page, using the sign up form for the design.
 // Most error checking is done here
 export default function SignUp() {
+    usePageTitle("Sign up")
     const navigate = useNavigate();
     const { setAuth } = useAuth();
 

@@ -8,9 +8,15 @@ import PupAvatar, { isPupId } from "../../components/chat/PupAvatar"
 import useAuth from "../../hooks/useAuth.tsx"
 import { socket } from "../../socket"
 import { Participant, RoomClosedReason } from "../../types"
+import usePageTitle from "../../hooks/usePageTitle"
+import { MAIN_CONTENT_ID } from "../../components/SkipLink"
+
+// True when the person has asked their system for less motion.
+const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
 // Later this can POST /api/rooms so codes are unique and persisted.
 export default function RoomCreation() {
+    usePageTitle("Create a Room")
     const navigate = useNavigate()
 
     // "Start Room" on an activity sends its id here so it starts out the activity is already chosen
@@ -29,12 +35,22 @@ export default function RoomCreation() {
     const [participants, setParticipants] = useState<Participant[]>([]);
     // False once the panel unmounts, so a late response can clean up after itself.
     const mounted = useRef(false);
-    // Cycles 0, 1, 2, 3 dots for the animated "Waiting for students" text.
-    const [dots, setDots] = useState(0);
+    // Cycles 0, 1, 2, 3 dots for the animated "Waiting for students" text. It runs for
+    // 5 seconds, then rests on "...": animation that keeps going needs a pause control
+    // (WCAG 2.2.2). With reduced motion turned on it doesn't animate at all.
+    const [dots, setDots] = useState(() => (prefersReducedMotion() ? 3 : 0));
 
     useEffect(() => {
+        if (prefersReducedMotion()) return;
         const id = setInterval(() => setDots((d) => (d + 1) % 4), 500);
-        return () => clearInterval(id);
+        const stop = setTimeout(() => {
+            clearInterval(id);
+            setDots(3);
+        }, 5000);
+        return () => {
+            clearInterval(id);
+            clearTimeout(stop);
+        };
     }, []);
 
 
@@ -165,7 +181,11 @@ export default function RoomCreation() {
     )
 
     return (
-        <div className="relative flex h-svh flex-col overflow-hidden text-brand">
+        // A full-screen lobby only when the window is at least 36rem tall. In a shorter
+        // window (zoomed in, a phone on its side) the page grows and scrolls instead, so
+        // nothing below the join card is cut off. overflow-x-clip stops the full-width
+        // strip from adding a sideways scroll.
+        <div className="relative flex min-h-svh flex-col overflow-x-clip text-brand [@media(min-height:36rem)]:h-svh [@media(min-height:36rem)]:overflow-hidden">
             {/* Close button in the corner, out of the way of the content. */}
             <button
                 type="button"
@@ -176,6 +196,10 @@ export default function RoomCreation() {
             >
                 ×
             </button>
+
+            <main id={MAIN_CONTENT_ID} className="flex min-h-0 flex-1 flex-col focus:outline-none">
+            {/* The page has no visible title, so screen readers get one here. */}
+            <h1 className="sr-only">Create a Room</h1>
 
             {/* Top area on the light page background: logo and the join card. */}
             <div className="flex shrink-0 flex-col items-center bg-[#fafaf7] px-6 pb-6 pt-4 md:pt-6">
@@ -295,6 +319,7 @@ export default function RoomCreation() {
                 )}
                 </div>
             </div>
+            </main>
         </div>
     )
 }
